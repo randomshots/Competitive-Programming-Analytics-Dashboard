@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Combined Platform Tracker</title>
+
+    <link rel="stylesheet" href="index.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="none,noarchive" />
+    <!-- Add this in the <head> section, before your mix.js script -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+    <!-- Add this modal right after the body tag -->
+    <div id="date-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeDateModal()">&times;</span>
+            <h2>Select Date for Export</h2>
+            <div class="date-input-container">
+                <label for="export-date">Choose Date:</label>
+                <input type="date" id="export-date" />
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" onclick="closeDateModal()">Cancel</button>
+                <button class="modal-btn export-btn" onclick="processExport()">Export</button>
+            </div>
+            <div id="export-status" class="export-status"></div>
+        </div>
+    </div>
+
+
+    <div class="header-container">
+        <div>
+            <h1>Track Your Atcoder & CodeForces Progress</h1>
+            <p>Made by Lrv & Jalaluddin © 2025</p>
+        </div>
+        <div class="theme-switch-wrapper">
+            <label class="theme-switch" for="checkbox">
+                <input type="checkbox" id="checkbox" />
+                <div class="slider round"></div>
+            </label>
+            <span id="theme-label">Light Mode</span>
+        </div>
+    </div>
+
+    <div class="tab-container">
+        <button class="tab-button active" onclick="showTab('profiles-tab')">User Profiles</button>
+
+        <!-- add a export to excel button here on next line -->
+        <button class="tab-button" onclick="exportToExcel()">Export to Excel</button>
+        <button class="tab-button targets-btn" onclick="showTargetsModal()">View Targets</button>
+
+    </div>
+
+    <!-- Targets Modal -->
+    <div id="targets-modal" class="modal" style="display:none;">
+        <div class="modal-content targets-modal-content">
+            <span class="modal-close" onclick="closeTargetsModal()">&times;</span>
+            <h2>Rating Targets</h2>
+            <div class="targets-list">
+                <div class="targets-section">
+                    <h3>AtCoder</h3>
+                    <div class="target-item"><span>A:</span> <span class="target-value">50</span></div>
+                    <div class="target-item"><span>B:</span> <span class="target-value">50</span></div>
+                    <div class="target-item"><span>C:</span> <span class="target-value">50</span></div>
+                    <div class="target-item"><span>D:</span> <span class="target-value">75</span></div>
+                    <div class="target-item"><span>E:</span> <span class="target-value">75</span></div>
+                </div>
+                <div class="targets-section">
+                    <h3>CodeForces</h3>
+                    <div class="target-item"><span>900:</span> <span class="target-value">30</span></div>
+                    <div class="target-item"><span>1000:</span> <span class="target-value">30</span></div>
+                    <div class="target-item"><span>1100:</span> <span class="target-value">30</span></div>
+                    <div class="target-item"><span>1200:</span> <span class="target-value">30</span></div>
+                    <div class="target-item"><span>1300:</span> <span class="target-value">30</span></div>
+                    <div class="target-item"><span>1400:</span> <span class="target-value">40</span></div>
+                    <div class="target-item"><span>1500:</span> <span class="target-value">50</span></div>
+                    <div class="target-item"><span>1600:</span> <span class="target-value">50</span></div>
+                </div>
+            </div>
+            <p class="targets-note">Cells turn <span style="color: #4caf50; font-weight: bold;">green</span> when target is reached!</p>
+        </div>
+    </div>
+
+
+    <div id="profiles-tab" class="tab-content">
+        <div class="profiles-header">
+            <h2>Select users to track:</h2>
+        </div>
+
+        <div class="dropdown-container">
+            <div class="dropdown-search">
+                <div class="search-input-group">
+                    <input type="text" id="user-search" placeholder="Search users...">
+                    <button id="toggle-all-users" class="toggle-all-button">Select All</button>
+                </div>
+                <div id="dropdown-menu" class="dropdown-menu">
+                    <!-- User options will be populated here -->
+                </div>
+            </div>
+
+            <div id="selected-users-container" class="selected-users-container">
+                <div class="selected-users-header" id="selected-users-header">
+                    <h3>Selected Users (<span id="selected-users-count">0</span>)</h3>
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div id="selected-users" class="selected-users-list collapsed">
+                    <!-- Selected users will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="manual-tab" class="tab-content" style="display:none;">
+        <div class="platform-hint">
+            <p>You can enter usernames for atcoder & codeforces and check your progress</p>
+        </div>
+
+        <div class="platform-entries-container">
+            <div class="platform-entry">
+                <h3><span class="platform-tag atcoder-tag">AC</span> AtCoder Usernames</h3>
+                <textarea id="atcoder-usernames" placeholder="Enter AtCoder usernames here..."></textarea>
+            </div>
+
+            <div class="platform-entry">
+                <h3><span class="platform-tag codeforces-tag">CF</span> CodeForces Usernames</h3>
+                <textarea id="codeforces-usernames" placeholder="Enter CodeForces usernames here..."></textarea>
+            </div>
+        </div>
+
+        <div class="platform-options" style="display:none;">
+            <p>Select which platforms to fetch:</p>
+            <label class="platform-checkbox">
+                <input type="checkbox" id="platform-atcoder" checked> AtCoder
+            </label>
+            <label class="platform-checkbox">
+                <input type="checkbox" id="platform-codeforces" checked> CodeForces
+            </label>
+        </div>
+    </div>
+
+
+
+    <button id="fetch-button" onclick="fetchStats()">Fetch Stats</button>
+    <!-- <button id="fetch-contest-button">Fetch Contest Stats</button> -->
+
+    <p id="timestamp"></p>
+
+    <!-- Platform selection for filter -->
+    <div id="platform-filter" class="platform-filter" style="display:none;">
+        <h3>Select Platforms:</h3>
+        <div class="platform-options">
+            <label class="platform-checkbox">
+                <input type="checkbox" id="show-atcoder" checked> AtCoder
+            </label>
+            <label class="platform-checkbox">
+                <input type="checkbox" id="show-codeforces" checked> CodeForces
+            </label>
+        </div>
+    </div>
+
+    <div id="table-container"></div>
+
+    <script src="index.js"></script>
+</body>
+
+</html>
